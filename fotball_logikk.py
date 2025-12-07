@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 
+_player_id_counter = 0
+
 @dataclass
 class Player:
     name: str
@@ -12,14 +14,66 @@ class Player:
     shooting: int = 0
     tackling: int = 0
     passing: int = 0
+    goalkeeping: int = 0
+    player_id: int = 0
     
     def __post_init__(self):
-        if self.shooting == 0:
-            self.shooting = random.randint(30, 99)
-        if self.tackling == 0:
-            self.tackling = random.randint(30, 99)
-        if self.passing == 0:
-            self.passing = random.randint(30, 99)
+        global _player_id_counter
+        if self.player_id == 0:
+            _player_id_counter += 1
+            self.player_id = _player_id_counter
+        # Set ability distributions biased by position
+        pos = (self.position or '').lower()
+        if pos == 'keeper' or pos == 'keeper':
+            # Keepers: high goalkeeping, other stats typically lower
+            if self.goalkeeping == 0:
+                self.goalkeeping = random.randint(60, 99)
+            if self.shooting == 0:
+                self.shooting = random.randint(10, 55)
+            if self.tackling == 0:
+                self.tackling = random.randint(10, 65)
+            if self.passing == 0:
+                self.passing = random.randint(20, 70)
+        elif pos == 'defender':
+            # Defenders: high tackling
+            if self.tackling == 0:
+                self.tackling = random.randint(60, 99)
+            if self.passing == 0:
+                self.passing = random.randint(30, 75)
+            if self.shooting == 0:
+                self.shooting = random.randint(20, 65)
+            if self.goalkeeping == 0:
+                self.goalkeeping = random.randint(0, 25)
+        elif pos == 'midfielder':
+            # Midfielders: high passing
+            if self.passing == 0:
+                self.passing = random.randint(60, 99)
+            if self.shooting == 0:
+                self.shooting = random.randint(35, 85)
+            if self.tackling == 0:
+                self.tackling = random.randint(30, 75)
+            if self.goalkeeping == 0:
+                self.goalkeeping = random.randint(0, 25)
+        elif pos == 'striker' or pos == 'attacker':
+            # Strikers/Attackers: high shooting
+            if self.shooting == 0:
+                self.shooting = random.randint(60, 99)
+            if self.passing == 0:
+                self.passing = random.randint(30, 75)
+            if self.tackling == 0:
+                self.tackling = random.randint(20, 65)
+            if self.goalkeeping == 0:
+                self.goalkeeping = random.randint(0, 25)
+        else:
+            # Generic fallback
+            if self.shooting == 0:
+                self.shooting = random.randint(30, 99)
+            if self.tackling == 0:
+                self.tackling = random.randint(30, 99)
+            if self.passing == 0:
+                self.passing = random.randint(30, 99)
+            if self.goalkeeping == 0:
+                self.goalkeeping = random.randint(0, 25)
 
 
 @dataclass
@@ -219,45 +273,82 @@ class Season:
         return table
     
     def get_results(self) -> List[Dict]:
-        """Get all match results."""
+        """Get all match results (including individually simulated matches)."""
         results = []
-        for round_obj in self.rounds[:self.current_round]:
+        for round_obj in self.rounds:
             for match in round_obj.matches:
-                results.append({
+                # Include match if it has been played (scores > 0 or both 0 but match_played count indicates a match)
+                if match.home_score > 0 or match.away_score > 0 or (match.home_team.matches_played > 0 and match.away_team.matches_played > 0):
+                    results.append({
+                        'round': match.round_number,
+                        'home_team': match.home_team.name,
+                        'away_team': match.away_team.name,
+                        'home_score': match.home_score,
+                        'away_score': match.away_score,
+                        'home_goalscorers': match.home_goalscorers,
+                        'away_goalscorers': match.away_goalscorers
+                    })
+        return results
+    
+    def get_fixtures(self) -> List[Dict]:
+        """Get upcoming fixtures (not yet played)."""
+        fixtures = []
+        for round_obj in self.rounds:
+            for match in round_obj.matches:
+                is_played = match.home_score > 0 or match.away_score > 0 or (match.home_score == 0 and match.away_score == 0 and match.home_team.matches_played > 0)
+                fixtures.append({
                     'round': match.round_number,
                     'home_team': match.home_team.name,
                     'away_team': match.away_team.name,
                     'home_score': match.home_score,
                     'away_score': match.away_score,
-                    'home_goalscorers': match.home_goalscorers,
-                    'away_goalscorers': match.away_goalscorers
+                    'status': 'played' if is_played else 'upcoming'
                 })
-        return results
+        return fixtures
+    
+    def get_player_by_id(self, player_id: int) -> Tuple:
+        """Get player by ID. Returns tuple of (player, team) or (None, None)."""
+        for team in self.teams:
+            for player in team.players:
+                if player.player_id == player_id:
+                    return (player, team)
+        return (None, None)
 
 
 def create_demo_season() -> Season:
-    """Create a demo season with 10 funny teams and players."""
-    team_names = [
-        "The Pixel Strikers",
-        "8-Bit United",
-        "Retro Rockets",
-        "Glitch City FC",
-        "Neon Ninjas",
-        "The Cathode Rays",
-        "Arcade Assassins",
-        "Vector Vipers",
-        "The Loop Legends",
-        "Binary Blasters"
+    """Create a demo season with 10 random fictional Norwegian teams and players."""
+    # Generate random team names from Norwegian words and football terminology
+    team_prefixes = [
+        "Pixel", "Neon", "8-Bit", "Retro", "Glitch", "Arcade", "Vector", 
+        "Binary", "Loop", "Cathode", "Sonic", "Digital", "Cyber", "Nova",
+        "Storm", "Thunder", "Eagle", "Lion", "Dragon", "Titan"
     ]
     
+    team_suffixes = [
+        "FK", "IF", "IL", "United", "Vikings", "Rockets", "City", "Assassins",
+        "Vipers", "Blasters", "Legends", "Rays", "Elite", "Pro", "Squad",
+        "Crew", "Brigade", "Alliance", "Force", "Guard"
+    ]
+    
+    # Generate 10 unique random team names
+    team_names = []
+    used_combinations = set()
+    while len(team_names) < 10:
+        prefix = random.choice(team_prefixes)
+        suffix = random.choice(team_suffixes)
+        combination = f"{prefix} {suffix}"
+        if combination not in used_combinations:
+            team_names.append(combination)
+            used_combinations.add(combination)
+    
     player_first_names = [
-        "Chip", "Byte", "Pixel", "Vector", "Sprite", "Buffer", "Cache",
-        "Codec", "Daemon", "Echo", "Flash", "Ghost", "Hack", "Icon"
+        "Per", "Ole", "Jørn", "Trond", "Stein", "Erik", "Knut", "Bjørn",
+        "Rune", "Stig", "Harald", "Geir", "Espen", "Håvard", "Anders", "Frode"
     ]
     
     player_last_names = [
-        "Processor", "Memory", "Circuit", "Signal", "Bit", "Pulse", "Stream",
-        "Token", "Queue", "Stack", "Loop", "Thread", "Node", "Vector"
+        "Hansen", "Pedersen", "Andersen", "Johansen", "Larsen", "Olsen", "Berg",
+        "Strand", "Moen", "Holm", "Eriksen", "Bakke", "Svendsen", "Lund", "Hauge"
     ]
     
     teams = []
@@ -265,12 +356,13 @@ def create_demo_season() -> Season:
     for team_name in team_names:
         team = Team(name=team_name)
         
-        # Add 1 keeper
-        team.players.append(Player(
-            name=f"{random.choice(player_first_names)} {random.choice(player_last_names)}",
-            age=random.randint(22, 35),
-            position="Keeper"
-        ))
+        # Add 2 keepers (ensure every team has two goalkeepers)
+        for _ in range(2):
+            team.players.append(Player(
+                name=f"{random.choice(player_first_names)} {random.choice(player_last_names)}",
+                age=random.randint(22, 35),
+                position="Keeper"
+            ))
         
         # Add 4 defenders
         for _ in range(4):

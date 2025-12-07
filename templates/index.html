@@ -5,30 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Retro Fantasy Football League</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/retro.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/retro-tuned.css') }}">
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>RETRO FOOTBALL LEAGUE</h1>
-            <p>~FOOTBALL SEASON SIMULATOR ~</p>
+        <header onclick="goBack()">
+            <h1 id="app-title">RETRO FOOTBALL LEAGUE</h1>
+            <p id="header-subtitle">~ FOOTBALL SEASON SIMULATOR ~</p>
+            <div class="language-toggle">
+                <button class="btn-lang active" id="lang-no" onclick="event.stopPropagation(); setLanguage('no')">NORSK</button>
+                <button class="btn-lang" id="lang-en" onclick="event.stopPropagation(); setLanguage('en')">ENGLISH</button>
+            </div>
         </header>
-
-        <nav>
-            <button class="btn-pixel active" onclick="showScreen('menu')">MAIN MENU</button>
-            <button class="btn-pixel" onclick="showScreen('table')">TABLE</button>
-            <button class="btn-pixel" onclick="showScreen('teams')">TEAMS</button>
-            <button class="btn-pixel" onclick="showScreen('results')">RESULTS</button>
-        </nav>
 
         <!-- MAIN MENU SCREEN -->
         <div id="menu-screen" class="screen active">
-            <h2>MAIN MENU</h2>
+            <h2 id="menu-title">MAIN MENU</h2>
             <div class="menu-buttons">
-                <button class="btn-pixel" onclick="showScreen('table')">VIEW TABLE</button>
-                <button class="btn-pixel" onclick="showScreen('teams')">VIEW TEAMS</button>
-                <button class="btn-pixel" onclick="showScreen('results')">VIEW RESULTS</button>
-                <button class="btn-pixel" onclick="playRound()">PLAY NEXT ROUND</button>
+                <button class="btn-pixel" onclick="showScreen('table')" id="menu-view-table">LEAGUE TABLE</button>                
+                <button class="btn-pixel" onclick="showScreen('fixtures')" id="menu-view-fixtures">FIXTURES</button>
+                <button class="btn-pixel" onclick="showScreen('results')" id="menu-view-results">RESULTS</button>
+                <button class="btn-pixel" onclick="showScreen('teams')" id="menu-view-teams">TEAMS</button>
+                <button class="btn-pixel" onclick="showScreen('players')" id="menu-view-players">PLAYERS</button>
+                <button class="btn-pixel" onclick="playRound()" id="menu-play-round">PLAY NEXT ROUND</button>
             </div>
         </div>
 
@@ -44,13 +43,13 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>POS</th>
-                            <th>TEAM</th>
-                            <th>P</th>
-                            <th>PTS</th>
-                            <th>GF</th>
-                            <th>GA</th>
-                            <th>GD</th>
+                            <th id="table-pos">POS</th>
+                            <th id="table-team">TEAM</th>
+                            <th id="table-matches">P</th>
+                            <th id="table-points">PTS</th>
+                            <th id="table-gf">GF</th>
+                            <th id="table-ga">GA</th>
+                            <th id="table-gd">GD</th>
                         </tr>
                     </thead>
                     <tbody id="table-body">
@@ -61,21 +60,69 @@
 
         <!-- TEAMS SCREEN -->
         <div id="teams-screen" class="screen">
-            <h2 class="screen-title">TEAM ROSTERS</h2>
+            <h2 class="screen-title" id="teams-title">TEAM ROSTERS</h2>
             <div class="team-grid" id="teams-grid">
+            </div>
+        </div>
+
+        <!-- TEAM DETAILS SCREEN -->
+        <div id="team-details-screen" class="screen">
+            <h2 class="screen-title" id="team-details-title">TEAM DETAILS</h2>
+            <div id="team-details-container">
+                <!-- Populated dynamically: team header, stats and squad -->
+            </div>
+        </div>
+
+        <!-- FIXTURES SCREEN -->
+        <div id="fixtures-screen" class="screen">
+            <h2 class="screen-title" id="fixtures-title">FIXTURES</h2>
+            <div class="fixtures-container" id="fixtures-container">
             </div>
         </div>
 
         <!-- RESULTS SCREEN -->
         <div id="results-screen" class="screen">
-            <h2 class="screen-title">MATCH RESULTS</h2>
+            <h2 class="screen-title" id="results-title">MATCH RESULTS</h2>
             <div class="results-container" id="results-container">
             </div>
         </div>
 
+        <!-- PLAYERS SCREEN -->
+        <div id="players-screen" class="screen">
+            <h2 class="screen-title" id="players-title">PLAYERS</h2>
+            <div class="players-container" id="players-container">
+            </div>
+        </div>
+
+        <!-- PLAYER MODAL -->
+        <div id="player-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closePlayerModal()">&times;</span>
+                <div id="player-modal-content"></div>
+            </div>
+        </div>
+
+        <!-- MATCH STATS MODAL -->
+        <div id="match-stats-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeMatchStatsModal()">&times;</span>
+                <div id="match-stats-modal-content"></div>
+            </div>
+        </div>
+
+        <!-- PLAY ROUND MODAL -->
+        <div id="play-round-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closePlayRoundModal()">&times;</span>
+                <div id="play-round-modal-content">
+                    <!-- Populated dynamically: round header, list of matches, Play Matches button -->
+                </div>
+            </div>
+        </div>
+
         <footer>
-            <p>~ RETRO FOOTBALL LEAGUE SIMULATOR ~</p>
-            <p>Press Start 2P Edition | Built with Flask & Love</p>
+            <p id="footer-title">~ RETRO FOOTBALL LEAGUE SIMULATOR ~</p>
+            <p id="footer-subtitle">Built with Flask & Love</p>
         </footer>
     </div>
 
