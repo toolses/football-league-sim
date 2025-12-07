@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Fantasy Football League</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/retro.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>RETRO FOOTBALL LEAGUE</h1>
+            <p>~FOOTBALL SEASON SIMULATOR ~</p>
+        </header>
+
+        <nav>
+            <button class="btn-pixel active" onclick="showScreen('menu')">MAIN MENU</button>
+            <button class="btn-pixel" onclick="showScreen('table')">TABLE</button>
+            <button class="btn-pixel" onclick="showScreen('teams')">TEAMS</button>
+            <button class="btn-pixel" onclick="showScreen('results')">RESULTS</button>
+        </nav>
+
+        <!-- MAIN MENU SCREEN -->
+        <div id="menu-screen" class="screen active">
+            <h2>MAIN MENU</h2>
+            <div class="menu-buttons">
+                <button class="btn-pixel" onclick="showScreen('table')">VIEW TABLE</button>
+                <button class="btn-pixel" onclick="showScreen('teams')">VIEW TEAMS</button>
+                <button class="btn-pixel" onclick="showScreen('results')">VIEW RESULTS</button>
+                <button class="btn-pixel" onclick="playRound()">PLAY NEXT ROUND</button>
+            </div>
+        </div>
+
+        <!-- TABLE SCREEN -->
+        <div id="table-screen" class="screen">
+            <div class="season-info">
+                <div class="round-indicator" id="round-info">Round: 0 / 0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>POS</th>
+                            <th>TEAM</th>
+                            <th>P</th>
+                            <th>PTS</th>
+                            <th>GF</th>
+                            <th>GA</th>
+                            <th>GD</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TEAMS SCREEN -->
+        <div id="teams-screen" class="screen">
+            <h2 class="screen-title">TEAM ROSTERS</h2>
+            <div class="team-grid" id="teams-grid">
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="results-screen" class="screen">
+            <h2 class="screen-title">MATCH RESULTS</h2>
+            <div class="results-container" id="results-container">
+            </div>
+        </div>
+
+        <footer>
+            <p>~ RETRO FOOTBALL LEAGUE SIMULATOR ~</p>
+            <p>Press Start 2P Edition | Built with Flask & Love</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
